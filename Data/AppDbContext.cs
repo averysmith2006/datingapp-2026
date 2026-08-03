@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using DatingApp.Entities;
 using Microsoft.EntityFrameworkCore;
 

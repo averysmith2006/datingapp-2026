@@ -1,13 +1,13 @@
-﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using DatingApp.Data;
 using DatingApp.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 namespace DatingApp.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class MembersController(AppDbContext context) : ControllerBase
+    //[Route("api/[controller]")]
+    //[ApiController]
+    public class MembersController(AppDbContext context) : BaseAPIController
     {
 
         [HttpGet]
@@ -18,7 +18,7 @@ namespace DatingApp.Controllers
            return members;
         }
 
-
+        [Authorize]
         [HttpGet("{id}")]
         public async Task<ActionResult<AppUser>> GetMember(string id)
         {

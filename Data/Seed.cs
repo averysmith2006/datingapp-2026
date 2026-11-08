@@ -1,0 +1,72 @@
+﻿using System;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using DatingApp.API_DTOs;
+using DatingApp.Entities;
+using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.EntityFrameworkCore;
+
+namespace DatingApp.Data
+{
+    public class Seed
+    {
+        public static async Task SeedUsers(AppDbContext context)
+        {
+            // Implementation for seeding users
+            if (await context.Users.AnyAsync()) return;
+
+            var memberData = await File.ReadAllTextAsync("Data/UserSeedData.json");
+            var members = JsonSerializer.Deserialize<List<SeedUserDto>>(memberData);
+
+            if (members == null)
+            {
+                Console.WriteLine("No members in seed data");
+                return;
+            }
+
+            
+
+            foreach (var member in members)
+            {
+                using var hmac = new HMACSHA512();
+
+                var user = new AppUser
+                {
+                    Id = member.Id,
+                    Email = member.Email,
+                    DisplayName = member.DisplayName,
+                    ImageUrl = member.ImageUrl,
+                    PasswordHash = hmac.ComputeHash(Encoding.UTF8.GetBytes("Pa$$word")),
+                    PasswordSalt = hmac.Key,
+                    Member = new Member
+                    {
+                        Id = member.Id,
+                        DisplayName = member.DisplayName,
+                        Description = member.Description,
+                        DateofBirth = member.DateofBirth,
+                        ImageUrl = member.ImageUrl,
+                        Created = member.Created,
+                        LastActive = member.LastActive,
+                        Gender = member.Gender,
+                        City = member.City,
+                        Country = member.Country
+
+                    }
+                };
+
+                user.Member.Photos.Add(new Photo
+                {
+                    Url = member.ImageUrl!,
+                    MemberId = member.Id
+                });
+
+                context.Users.Add(user);
+            }
+
+            await context.SaveChangesAsync();
+        } 
+        
+    }
+}
